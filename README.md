@@ -38,7 +38,7 @@ Built on [Alpine Linux](https://alpinelinux.org/) and packaging the [`accd` serv
 
 - Runs the native `accd` server directly on Linux — no Wine, no Proton, no Steam download required
 - Self-contained Alpine image: the `accd` binary is downloaded and **SHA256-verified** at build time
-- Config files are **seeded into the volume on first run**, then your edits are preserved
+- Config files are **seeded into a fresh named volume on first run**, then your edits are preserved
 - Non-root user for improved security
 - Built-in healthcheck via TCP connectivity to the game port
 - Proper signal handling via `tini` and graceful shutdown via `SIGTERM`
@@ -146,10 +146,11 @@ docker run -d --name accd-server -v "$(pwd)/data:/app" \
 
 ### First-Run Seeding
 
-The image bundles default templates at `/opt/accd/cfg-default/`. The entrypoint seeds them into the volume **only if `cfg/configuration.json` does not yet exist**:
+The image ships default config baked in at `/app/cfg/`. When you mount `/app` as a **fresh (empty) named volume**, Docker initialises that volume with the image contents — so the defaults appear automatically on first run. On every later start your existing (edited) files are kept as-is:
 
 ```
 /app/                   # the mounted volume (accd-data)
+├── bin/accd            # the server executable (the container entrypoint)
 ├── cfg/                # seeded on first run, then your edits are kept
 │   ├── configuration.json
 │   ├── settings.json
@@ -166,7 +167,7 @@ docker cp ./settings.json accd-server:/app/cfg/settings.json
 docker restart accd-server
 ```
 
-If you prefer to edit files directly on the host, use a bind mount instead of the named volume (see [File Permissions](#file-permissions)). Existing files are never overwritten by seeding.
+> **Note:** volume seeding only applies to fresh **named volumes**. A **host bind mount** is _not_ auto-seeded (Docker never copies image content into a bind mount). For a bind mount, copy the defaults from the repo's `cfg-default/` directory (or `docker cp` them out of a container) into your mount before first start — see [File Permissions](#file-permissions). Existing files are never overwritten.
 
 `accd` accepts both plain UTF-8 and the UTF-16 LE (BOM) format that the stock Kunos tool writes — detection is automatic. So you can also drop in stock Kunos config files unchanged.
 
@@ -225,7 +226,7 @@ docker inspect --format='{{json .State.Health}}' accd-server | jq
 
 | Path   | Purpose                                                                          |
 | ------ | -------------------------------------------------------------------------------- |
-| `/app` | Server working directory — holds `cfg/` (config) and `results/` (session output) |
+| `/app` | Server working directory — holds `bin/accd` (executable), `cfg/` (config) and `results/` (session output) |
 
 By default this maps to the Docker-managed named volume `accd-data` (inspect it with `docker volume inspect accd-data`). Swap it for a host bind mount (`./data:/app`) if you want to edit config directly on the host — see [File Permissions](#file-permissions) for the required ownership setup.
 
