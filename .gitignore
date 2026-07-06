@@ -1,0 +1,15 @@
+# ACC server runtime data (config + results), bind-mounted into the container
+data/
+
+# Docker artifacts
+*.tar
+*.gz
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.kilo/
+.vscode/
+.idea/

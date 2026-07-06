@@ -1,0 +1,7 @@
+{
+  "udpPort": 9231,
+  "tcpPort": 9232,
+  "maxConnections": 30,
+  "registerToLobby": 0,
+  "configVersion": 1
+}

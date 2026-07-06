@@ -1,0 +1,8 @@
+{
+  "serverName": "Dockered ACCD Server",
+  "password": "",
+  "adminPassword": "",
+  "spectatorPassword": "",
+  "maxCarSlots": 30,
+  "configVersion": 1
+}

@@ -1,0 +1,20 @@
+services:
+  accd:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: accd-server
+    container_name: accd-server
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "9232:9232/tcp"
+      - "9231:9231/udp"
+      - "8999:8999/udp"
+    volumes:
+      - accd-data:/app
+
+volumes:
+  accd-data:

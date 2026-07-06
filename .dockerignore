@@ -1,0 +1,17 @@
+# Git
+.git/
+
+# Documentation
+*.md
+
+# Runtime data (bind-mounted volume, not baked in)
+data/
+
+# Build artifacts
+*.tar
+*.gz
+
+# IDE
+.vscode/
+.idea/
+.kilo/
